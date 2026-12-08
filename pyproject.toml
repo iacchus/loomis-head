@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loomis-head"
+dynamic = ["version"]
+description = "Generate and render Andrew Loomis 3D head construction guides with Wand (ImageMagick)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "Iacchus", email = "iacchus@users.noreply.github.com" },
+]
+keywords = ["loomis", "drawing", "head", "anatomy", "art", "wand", "imagemagick", "3d"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Graphics",
+    "Typing :: Typed",
+]
+dependencies = [
+    "click>=8.0",
+    "Wand>=0.6.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build>=1.0",
+    "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/iacchus/loomis-head"
+Repository = "https://github.com/iacchus/loomis-head"
+Issues = "https://github.com/iacchus/loomis-head/issues"
+Documentation = "https://github.com/iacchus/loomis-head#readme"
+
+[project.scripts]
+loomis-head = "loomis_head.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "loomis_head._version.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+loomis_head = ["py.typed"]
