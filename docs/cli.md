@@ -77,16 +77,18 @@ Generate a multi-head study sheet in PNG, PDF, WebP, SVG, etc.
 # Default 4x3 aligned study sheet (non-overlapping)
 loomis-head sheet -o study_sheet.png
 
-# Interlaced/staggered rows with 4 heads per column, custom spacing, colors, and opacity
+# Interlaced/staggered rows with proportional spacing (15% of cell size)
 loomis-head sheet \
   --columns 5 \
   --heads-per-column 4 \
   --staggered \
   --stagger-offset 0.5 \
+  --fit-mode uniform \
+  --spacing-ratio 0.15 \
+  --head-scale 1.0 \
   --width 2400 \
   --height 1800 \
-  --spacing 40 \
-  --margin 60 \
+  --margin 40 \
   --background "#FFFFFF" \
   --front-color "#0F172A" \
   --back-color "#64748B" \

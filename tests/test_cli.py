@@ -115,6 +115,8 @@ class TestCLI(unittest.TestCase):
                         "--staggered",
                         "--spacing",
                         "24",
+                        "--fit-mode",
+                        "uniform",
                         "--width",
                         "900",
                         "--height",
@@ -138,7 +140,19 @@ class TestCLI(unittest.TestCase):
     def test_sheet_svg_stdout(self) -> None:
         res = self.runner.invoke(
             main,
-            ["sheet", "--columns", "2", "--heads-per-column", "2", "--format", "svg", "-o", "-"],
+            [
+                "sheet",
+                "--columns",
+                "2",
+                "--heads-per-column",
+                "2",
+                "--spacing-ratio",
+                "0.2",
+                "--format",
+                "svg",
+                "-o",
+                "-",
+            ],
         )
         self.assertEqual(res.exit_code, 0, res.output)
         self.assertIn("<svg", res.output)

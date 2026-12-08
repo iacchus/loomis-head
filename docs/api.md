@@ -132,9 +132,11 @@ StudySheet(
     height=1200,                # Output image height in pixels
     staggered=False,            # False = aligned columns; True = interlaced odd rows
     stagger_offset=0.5,         # Horizontal pitch fraction for odd rows when staggered
-    spacing=32.0,               # Scalar or (spacing_x, spacing_y) between cells
-    margin=48.0,                # Scalar or (margin_x, margin_y) outer border margin
-    head_scale=1.0,             # In-cell scale multiplier (1.0 guarantees no overlap)
+    fit_mode="uniform",         # 'uniform' (same size across sheet) or 'fit' (maximize each cell)
+    spacing=20.0,               # Scalar or (spacing_x, spacing_y) between cells in pixels
+    spacing_ratio=None,         # Optional proportional gap relative to cell size (e.g. 0.15 = 15%)
+    margin=24.0,                # Scalar or (margin_x, margin_y) outer border margin
+    head_scale=1.0,             # In-cell scale multiplier (1.0 fills the cell tightly)
     background="white",         # Canvas background color
     style=None,                 # RenderStyle (or pass style kwargs directly)
     dpi=None,                   # Optional DPI metadata (e.g. 300 for PDF output)

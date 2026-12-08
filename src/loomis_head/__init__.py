@@ -34,6 +34,7 @@ from .renderer import (
     to_png_blob,
 )
 from .sheet import (
+    FitMode,
     SheetSlot,
     StudySheet,
     StudySheetLayout,
@@ -52,6 +53,7 @@ __all__ = [
     "CHIN_WIDTH",
     "FACE_AGE",
     "FRONT_STROKE_WIDTH",
+    "FitMode",
     "HeadGeometry",
     "Limit",
     "LoomisHead",

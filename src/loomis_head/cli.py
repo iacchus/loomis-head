@@ -481,10 +481,25 @@ def pose_cmd(
     show_default=True,
     help="Horizontal shift fraction for odd rows when --staggered is enabled.",
 )
-@click.option("--spacing", type=float, default=32.0, show_default=True, help="Default gap between head cells in pixels.")
+@click.option(
+    "--fit-mode",
+    type=click.Choice(["uniform", "fit"], case_sensitive=False),
+    default="uniform",
+    show_default=True,
+    help="Cell scaling mode: 'uniform' gives all heads the same scale; 'fit' maximizes each head in its cell.",
+)
+@click.option("--spacing", type=float, default=20.0, show_default=True, help="Default gap between head cells in pixels.")
 @click.option("--spacing-x", type=float, default=None, help="Horizontal gap between columns in pixels.")
 @click.option("--spacing-y", type=float, default=None, help="Vertical gap between rows in pixels.")
-@click.option("--margin", type=float, default=48.0, show_default=True, help="Outer canvas margin in pixels.")
+@click.option(
+    "--spacing-ratio",
+    type=float,
+    default=None,
+    help="Proportional gap relative to cell size (e.g. 0.15 = 15% of cell size; overrides --spacing).",
+)
+@click.option("--spacing-ratio-x", type=float, default=None, help="Horizontal proportional gap relative to cell width.")
+@click.option("--spacing-ratio-y", type=float, default=None, help="Vertical proportional gap relative to cell height.")
+@click.option("--margin", type=float, default=24.0, show_default=True, help="Outer canvas margin in pixels.")
 @click.option("--margin-x", type=float, default=None, help="Horizontal outer margin in pixels.")
 @click.option("--margin-y", type=float, default=None, help="Vertical outer margin in pixels.")
 @click.option("--head-scale", type=float, default=1.0, show_default=True, help="Scale multiplier inside each cell (1.0 guarantees no overlap).")
@@ -506,6 +521,18 @@ def sheet_cmd(**params: Any) -> None:
         float(params["spacing"] if params["spacing_x"] is None else params["spacing_x"]),
         float(params["spacing"] if params["spacing_y"] is None else params["spacing_y"]),
     )
+    if (
+        params["spacing_ratio"] is not None
+        or params["spacing_ratio_x"] is not None
+        or params["spacing_ratio_y"] is not None
+    ):
+        base_ratio = 0.0 if params["spacing_ratio"] is None else float(params["spacing_ratio"])
+        spacing_ratio_pair: tuple[float, float] | None = (
+            base_ratio if params["spacing_ratio_x"] is None else float(params["spacing_ratio_x"]),
+            base_ratio if params["spacing_ratio_y"] is None else float(params["spacing_ratio_y"]),
+        )
+    else:
+        spacing_ratio_pair = None
     margin_pair = (
         float(params["margin"] if params["margin_x"] is None else params["margin_x"]),
         float(params["margin"] if params["margin_y"] is None else params["margin_y"]),
@@ -543,7 +570,9 @@ def sheet_cmd(**params: Any) -> None:
         height=params["height"],
         staggered=params["staggered"],
         stagger_offset=params["stagger_offset"],
+        fit_mode=params["fit_mode"].lower(),
         spacing=spacing_pair,
+        spacing_ratio=spacing_ratio_pair,
         margin=margin_pair,
         head_scale=params["head_scale"],
         background=params["background"],

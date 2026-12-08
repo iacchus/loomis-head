@@ -161,9 +161,10 @@ def compute_sheet_layout(
     heads_per_column: int | None = None,
     staggered: bool = False,
     stagger_offset: float = 0.5,
-    fit_mode: FitMode = "fit",
-    spacing: float | Sequence[float] = 24.0,
-    margin: float | Sequence[float] = 32.0,
+    fit_mode: FitMode = "uniform",
+    spacing: float | Sequence[float] = 20.0,
+    spacing_ratio: float | Sequence[float] | None = None,
+    margin: float | Sequence[float] = 24.0,
     head_scale: float = 1.0,
 ) -> StudySheetLayout:
     """Compute non-overlapping cell coordinates and tight scales for a study sheet."""
@@ -186,8 +187,6 @@ def compute_sheet_layout(
     )
 
     margin_x, margin_y = _as_pair(margin, "margin")
-    spacing_x, spacing_y = _as_pair(spacing, "spacing")
-
     usable_w = w - 2.0 * margin_x
     usable_h = h - 2.0 * margin_y
     if usable_w <= 0.0 or usable_h <= 0.0:
@@ -195,8 +194,20 @@ def compute_sheet_layout(
 
     has_stagger = bool(staggered) and n_rows > 1 and stagger_offset != 0.0
     extra = abs(stagger_offset) if has_stagger else 0.0
-    cell_w = (usable_w - (cols - 1 + extra) * spacing_x) / (cols + extra)
-    cell_h = (usable_h - (n_rows - 1) * spacing_y) / n_rows
+
+    if spacing_ratio is not None:
+        rx, ry = _as_pair(spacing_ratio, "spacing_ratio")
+        gaps_x = (cols - 1 + extra) if cols > 1 or extra > 0.0 else 0.0
+        gaps_y = float(max(0, n_rows - 1))
+        cell_w = usable_w / ((cols + extra) + gaps_x * rx)
+        cell_h = usable_h / (n_rows + gaps_y * ry)
+        spacing_x = rx * cell_w
+        spacing_y = ry * cell_h
+    else:
+        spacing_x, spacing_y = _as_pair(spacing, "spacing")
+        cell_w = (usable_w - (cols - 1 + extra) * spacing_x) / (cols + extra)
+        cell_h = (usable_h - (n_rows - 1) * spacing_y) / n_rows
+
     if cell_w <= 0.0 or cell_h <= 0.0:
         raise ValueError(
             "Insufficient sheet size for the requested grid, margin, and spacing "
@@ -277,9 +288,10 @@ class StudySheet:
         height: int = 1200,
         staggered: bool = False,
         stagger_offset: float = 0.5,
-        fit_mode: FitMode = "fit",
-        spacing: float | Sequence[float] = 24.0,
-        margin: float | Sequence[float] = 32.0,
+        fit_mode: FitMode = "uniform",
+        spacing: float | Sequence[float] = 20.0,
+        spacing_ratio: float | Sequence[float] | None = None,
+        margin: float | Sequence[float] = 24.0,
         head_scale: float = 1.0,
         background: str = "white",
         style: RenderStyle | None = None,
@@ -339,6 +351,7 @@ class StudySheet:
             stagger_offset=stagger_offset,
             fit_mode=fit_mode,
             spacing=spacing,
+            spacing_ratio=spacing_ratio,
             margin=margin,
             head_scale=head_scale,
         )

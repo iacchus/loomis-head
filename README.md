@@ -193,8 +193,10 @@ sheet = StudySheet(
     stagger_offset=0.5,
     width=1800,
     height=1350,
-    spacing=(36, 40),     # horizontal & vertical gap in pixels (non-overlapping by default)
-    margin=50,
+    fit_mode="uniform",   # 'uniform' keeps all heads the same size; 'fit' maximizes per cell
+    spacing_ratio=0.12,   # gap = 12% of each cell size (or use pixel spacing=(36, 40))
+    margin=32,
+    head_scale=1.0,       # multiplier inside cell (increase >1.0 or decrease <1.0 to tune density)
     background="#FFFFFF",
     mode="natural",
     seed=42,

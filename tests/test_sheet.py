@@ -95,6 +95,48 @@ class TestStudySheet(unittest.TestCase):
             self.assertGreaterEqual(y0, 48.0 - 1e-6)
             self.assertLessEqual(y1, 1200.0 - 48.0 + 1e-6)
 
+    def test_fit_mode_tight_fill_and_spacing_ratio(self) -> None:
+        sheet_tight = StudySheet(
+            columns=5,
+            heads_per_column=2,
+            width=1500,
+            height=600,
+            margin=0,
+            spacing=0,
+            fit_mode="fit",
+            seed=10,
+        )
+        # In fit mode with spacing=0, each head must span ~100% of either cell width or cell height
+        for slot in sheet_tight.layout.slots:
+            x0, y0, x1, y1 = _geom_bbox(slot)
+            fill_x = (x1 - x0) / slot.cell_width
+            fill_y = (y1 - y0) / slot.cell_height
+            self.assertGreater(max(fill_x, fill_y), 0.92)
+
+        # Default fit_mode is 'uniform', so all heads share the same overall scale
+        default_sheet = StudySheet(columns=4, heads_per_column=2, seed=10)
+        self.assertEqual(default_sheet.layout.fit_mode, "uniform")
+        default_ppus = {round(slot.pixels_per_unit, 6) for slot in default_sheet.layout.slots}
+        self.assertEqual(len(default_ppus), 1)
+
+        sheet_ratio = StudySheet(
+            columns=5,
+            heads_per_column=2,
+            width=1500,
+            height=600,
+            margin=0,
+            spacing_ratio=(0.5, 0.25),
+            fit_mode="uniform",
+            seed=10,
+        )
+        # 5*cell_w + 4*(0.5*cell_w) = 7*cell_w = 1500
+        self.assertAlmostEqual(sheet_ratio.layout.cell_width, 1500.0 / 7.0, places=5)
+        self.assertAlmostEqual(sheet_ratio.layout.spacing_x, 0.5 * sheet_ratio.layout.cell_width, places=5)
+        self.assertAlmostEqual(sheet_ratio.layout.spacing_y, 0.25 * sheet_ratio.layout.cell_height, places=5)
+        # Uniform fit shares one base scale across heads
+        ppus = {round(slot.pixels_per_unit, 6) for slot in sheet_ratio.layout.slots}
+        self.assertEqual(len(ppus), 1)
+
     def test_validation_errors(self) -> None:
         with self.assertRaises(ValueError):
             StudySheet(rows=2, heads_per_column=3)
