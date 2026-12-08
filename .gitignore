@@ -9,11 +9,7 @@ dist/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-*.png
-*.jpg
-*.svg
 !.github/
-debug.png
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
